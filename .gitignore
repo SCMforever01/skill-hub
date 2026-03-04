@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime / State
+.claude/
+*.lock
+!package-lock.json
+
+# Feedback data
+/tmp/skill-forge-feedback/
+
+# Environment
+.env
+.env.local
+.env.*.local

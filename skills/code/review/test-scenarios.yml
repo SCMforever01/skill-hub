@@ -1,0 +1,49 @@
+scenarios:
+  - name: "sql-injection-detection"
+    description: "Detect SQL injection vulnerability"
+    setup:
+      target_file: "test_files/vulnerable_login.py"
+      code_snippet: |
+        def login(email, password):
+            query = f"SELECT * FROM users WHERE email='{email}'"
+            cursor.execute(query)
+    expected:
+      issues_found: 1
+      p1_critical_count: 1
+      issue_type: "SQL Injection"
+      fix_suggested: true
+    
+  - name: "missing-error-handling"
+    description: "Detect missing error handling"
+    setup:
+      target_file: "test_files/api_handler.js"
+      code_snippet: |
+        async function fetchUser(id) {
+            const response = await fetch(`/api/users/${id}`);
+            return response.json();
+        }
+    expected:
+      issues_found: 1
+      p2_major_count: 1
+      issue_type: "Missing error handling"
+    
+  - name: "clean-code"
+    description: "Review clean code with no issues"
+    setup:
+      target_file: "test_files/clean_utils.py"
+      code_snippet: |
+        def calculate_total(items: List[Item]) -> Decimal:
+            """Calculate total price with tax."""
+            if not items:
+                return Decimal('0.00')
+            subtotal = sum(item.price for item in items)
+            return subtotal * Decimal('1.08')
+    expected:
+      issues_found: 0
+      p1_critical_count: 0
+      overall_assessment: "positive"
+
+quality_thresholds:
+  pass_rate: 0.85
+  avg_execution_time_ms: 8000
+  false_positive_rate: 0.15

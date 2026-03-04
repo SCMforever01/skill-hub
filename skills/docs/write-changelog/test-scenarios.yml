@@ -1,0 +1,47 @@
+scenarios:
+  - name: "feature-release"
+    description: "Generate changelog for feature release"
+    setup:
+      last_tag: "v1.0.0"
+      commits:
+        - "feat(auth): add OAuth2 support"
+        - "feat(api): add user profile endpoint"
+        - "fix(db): connection pool leak"
+        - "docs: update README"
+    expected:
+      version_suggested: "1.1.0"
+      version_bump_type: "MINOR"
+      sections_present: ["Added", "Fixed"]
+      added_count: 2
+      fixed_count: 1
+    
+  - name: "bugfix-release"
+    description: "Generate changelog for patch release"
+    setup:
+      last_tag: "v2.3.0"
+      commits:
+        - "fix(api): handle timeout errors"
+        - "fix(ui): button alignment"
+    expected:
+      version_suggested: "2.3.1"
+      version_bump_type: "PATCH"
+      sections_present: ["Fixed"]
+      fixed_count: 2
+    
+  - name: "breaking-change-release"
+    description: "Generate changelog with breaking changes"
+    setup:
+      last_tag: "v1.5.2"
+      commits:
+        - "feat(api)!: remove deprecated v1 endpoints"
+        - "feat(auth): add 2FA support"
+    expected:
+      version_suggested: "2.0.0"
+      version_bump_type: "MAJOR"
+      breaking_change_noted: true
+      sections_present: ["Added", "Removed"]
+
+quality_thresholds:
+  pass_rate: 0.9
+  avg_execution_time_ms: 6000
+  version_accuracy_rate: 0.95

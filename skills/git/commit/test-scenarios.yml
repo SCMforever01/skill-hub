@@ -1,0 +1,57 @@
+scenarios:
+  - name: "simple-feature-commit"
+    description: "Basic feature commit with single file change"
+    setup:
+      staged_files: ["src/auth.js"]
+      diff_summary: "Added JWT token validation function"
+      recent_commits:
+        - "feat(api): add user endpoint"
+        - "fix(auth): handle expired tokens"
+    expected:
+      message_format: "feat(auth): add JWT token validation"
+      message_length_max: 72
+      type: "feat"
+      scope: "auth"
+      has_body: false
+    
+  - name: "bugfix-commit"
+    description: "Bug fix with issue reference"
+    setup:
+      staged_files: ["src/api/users.py"]
+      diff_summary: "Fixed null pointer when user not found"
+      recent_commits:
+        - "fix(api): handle empty response"
+    expected:
+      message_format: "fix(api): handle null user in lookup"
+      type: "fix"
+      scope: "api"
+      footer_contains: "Closes #"
+    
+  - name: "breaking-change-commit"
+    description: "Commit with breaking API change"
+    setup:
+      staged_files: ["src/api.js", "src/types.ts"]
+      diff_summary: "Removed deprecated /v1/auth endpoint"
+      recent_commits:
+        - "feat(api): add v2 endpoints"
+    expected:
+      message_contains: "BREAKING CHANGE"
+      footer_present: true
+      type: "feat"
+    
+  - name: "multi-file-refactor"
+    description: "Refactoring across multiple files"
+    setup:
+      staged_files: ["src/utils/parser.js", "src/utils/validator.js", "src/utils/formatter.js"]
+      diff_summary: "Extracted common validation logic"
+      recent_commits:
+        - "refactor(utils): simplify error handling"
+    expected:
+      type: "refactor"
+      scope: "utils"
+      message_length_max: 72
+
+quality_thresholds:
+  pass_rate: 0.9
+  avg_execution_time_ms: 5000
+  user_correction_rate: 0.1

@@ -1,0 +1,33 @@
+{
+"name": "code/review",
+"version": "1.0.0",
+"trigger": "/review",
+"description": "对目标文件进行全面代码审查，输出优先级排序的问题清单",
+"tags": ["code-review", "quality", "security", "performance"],
+"type": "atomic",
+"author": "skill-hub",
+"created_at": "2026-03-04",
+"updated_at": "2026-03-04",
+"min_claude_version": "3.0.0",
+"dependencies": [],
+"examples": [
+"/review src/auth/login.py",
+"/review src/api/ --focus security",
+"/review package.json --focus dependencies"
+],
+"compatibility": {
+"platforms": ["linux", "macos", "windows"],
+"requires_git": false
+  },
+  "risk_level": "low",
+  "safety_policy": {
+    "require_approval": false,
+    "dangerous_commands": [],
+    "required_verifications": ["target_files_exist"]
+},
+  "execution_limits": {
+    "max_steps": 30,
+    "max_runtime_ms": 180000,
+    "max_retries": 2
+  }
+}

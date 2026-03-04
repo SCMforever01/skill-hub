@@ -1,0 +1,23 @@
+{
+  "name": "skill-hub",
+  "version": "1.0.0",
+  "description": "A monorepo of reusable Claude Code skills",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "install:cli": "npm install --workspace=packages/cli",
+    "test": "bash test/smoke-test.sh",
+    "lint": "echo 'No linting configured yet'"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SCMforever01/skill-hub"
+  },
+  "license": "MIT"
+}

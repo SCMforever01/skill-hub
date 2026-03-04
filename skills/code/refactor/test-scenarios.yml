@@ -1,0 +1,44 @@
+scenarios:
+  - name: "extract-method-refactor"
+    description: "Extract long method into smaller functions"
+    setup:
+      target_file: "test_files/long_method.py"
+      code_snippet: |
+        def process_order(order):
+            # 80 lines of mixed logic
+            # validation, calculation, database, email
+    expected:
+      refactor_plan_items: 3
+      techniques_used: ["Extract Method"]
+      user_confirmation_required: true
+      tests_check_performed: true
+    
+  - name: "rename-unclear-variables"
+    description: "Rename unclear variable names"
+    setup:
+      target_file: "test_files/unclear_names.js"
+      code_snippet: |
+        function calc(x, y, z) {
+            const temp = x * y;
+            const result = temp + z;
+            return result;
+        }
+    expected:
+      refactor_plan_items: 3
+      techniques_used: ["Rename Variable"]
+      estimated_effort_low: true
+    
+  - name: "no-tests-warning"
+    description: "Warn when refactoring without tests"
+    setup:
+      target_file: "test_files/untested_module.py"
+      tests_exist: false
+    expected:
+      warning_issued: true
+      user_acknowledgment_required: true
+      warning_contains: "no tests found"
+
+quality_thresholds:
+  pass_rate: 0.9
+  avg_execution_time_ms: 15000
+  behavior_preservation_rate: 1.0

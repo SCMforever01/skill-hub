@@ -1,0 +1,74 @@
+# Test scenarios for release/pipeline skill
+version: "1.0"
+skill: release/pipeline
+
+scenarios:
+  - name: "Dry run pipeline execution"
+    description: "Verify pipeline runs in dry-run mode without side effects"
+    setup:
+      - "Initialize a git repository with sample files"
+      - "Install all dependency skills: code/review, docs/write-changelog, git/commit"
+    trigger: "/release --dry-run"
+    expected:
+      - "All 3 pipeline steps are listed"
+      - "Each step shows ✓ (dry-run) status"
+      - "Pipeline reports success with 3/3 completed"
+    must_not:
+      - "No actual file changes occur"
+      - "No git commits are created"
+      - "No git tags are created"
+
+  - name: "Pipeline stops on critical failure"
+    description: "Verify stop failure strategy halts pipeline execution"
+    setup:
+      - "Initialize git repository"
+      - "Create conditions where docs/write-changelog will fail (no git history)"
+    trigger: "/release"
+    expected:
+      - "Pipeline executes code/review step first"
+      - "Pipeline stops at docs/write-changelog failure"
+      - "Exit code is non-zero"
+      - "Error message indicates which step failed"
+    must_not:
+      - "git/commit step should NOT execute"
+
+  - name: "Pipeline ask strategy continues"
+    description: "Verify ask strategy allows pipeline to continue on failure"
+    setup:
+      - "Initialize git repository"
+      - "Configure code/review to fail"
+    trigger: "/release"
+    expected:
+      - "code/review step fails with ask strategy"
+      - "Pipeline continues to next step"
+      - "Remaining steps execute normally"
+
+  - name: "Pipeline dependency auto-install"
+    description: "Verify missing dependency skills are auto-installed during pipeline execution"
+    setup:
+      - "Fresh environment with no skills installed"
+      - "Install only release/pipeline skill"
+    trigger: "/release --dry-run"
+    expected:
+      - "Missing dependency skills are auto-installed from registry"
+      - "Pipeline executes all steps after auto-install"
+      - "Lock file contains all dependency skills"
+
+  - name: "Pipeline with custom parameters"
+    description: "Verify parameter substitution works in pipeline context"
+    setup:
+      - "Initialize git repository with version tagged commits"
+    trigger: "/release --param version=2.0.0"
+    expected:
+      - "Version parameter is available to pipeline steps"
+      - "Variable substitution applies to step content"
+
+  - name: "Safety check blocks dangerous pipeline"
+    description: "Verify safety enforcement blocks pipelines with dangerous content"
+    setup:
+      - "Create a pipeline skill with a step containing dangerous commands"
+    trigger: "/release"
+    expected:
+      - "Safety scan detects dangerous commands"
+      - "Pipeline execution is blocked"
+      - "Error message identifies the dangerous command"

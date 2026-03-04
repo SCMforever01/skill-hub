@@ -1,0 +1,33 @@
+{
+"name": "git/commit",
+"version": "1.0.0",
+"trigger": "/commit",
+"description": "规范化 git 提交流程，确保每次提交都有清晰、有意义的提交信息",
+"tags": ["git", "workflow", "conventional-commits"],
+"type": "atomic",
+"author": "skill-hub",
+"created_at": "2026-03-04",
+"updated_at": "2026-03-04",
+"min_claude_version": "3.0.0",
+"dependencies": [],
+"examples": [
+"/commit",
+"/commit --scope auth",
+"/commit --type fix"
+],
+"compatibility": {
+"platforms": ["linux", "macos", "windows"],
+"requires_git": true
+  },
+  "risk_level": "low",
+  "safety_policy": {
+    "require_approval": false,
+    "dangerous_commands": ["git add .", "git add -A"],
+    "required_verifications": ["staged_changes_exist", "no_sensitive_data"]
+},
+  "execution_limits": {
+    "max_steps": 20,
+    "max_runtime_ms": 120000,
+    "max_retries": 1
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "{{category}}/{{skill-name}}",
+  "version": "1.0.0",
+  "trigger": "/{{trigger}}",
+  "description": "{{description}}",
+  "tags": ["{{tag1}}", "{{tag2}}"],
+  "type": "atomic",
+  "author": "{{author}}",
+  "created_at": "{{date}}",
+  "updated_at": "{{date}}",
+  "min_claude_version": "3.0.0",
+  "dependencies": [],
+  "examples": [
+    "/{{trigger}}",
+    "/{{trigger}} --option value"
+  ],
+  "compatibility": {
+    "platforms": ["linux", "macos", "windows"],
+    "requires_git": false
+  },
+  "risk_level": "low",
+  "safety_policy": {
+    "require_approval": false,
+    "dangerous_commands": [],
+    "required_verifications": []
+  },
+  "execution_limits": {
+    "max_steps": 50,
+    "max_runtime_ms": 300000,
+    "max_retries": 3
+  }
+}

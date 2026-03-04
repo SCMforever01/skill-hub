@@ -1,0 +1,27 @@
+{
+  "name": "@skill-hub/cli",
+  "version": "1.0.0",
+  "description": "CLI tool to install and manage Claude Code skills",
+  "type": "module",
+  "bin": {
+    "skill": "./bin/skill.js"
+  },
+  "main": "./src/index.js",
+  "scripts": {
+    "start": "node bin/skill.js",
+    "test": "node bin/skill.js --help"
+  },
+  "dependencies": {
+    "commander": "^11.0.0",
+    "chalk": "^5.3.0",
+    "ora": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SCMforever01/skill-hub"
+  }
+}

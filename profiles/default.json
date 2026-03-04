@@ -1,0 +1,11 @@
+{
+  "profile": "default",
+  "version": "1.0.0",
+  "description": "推荐的基础 skill 配置",
+  "skills": [
+    {"name": "git/commit", "version": "^1.0.0", "scope": "global"},
+    {"name": "git/pr-review", "version": "^1.0.0", "scope": "global"},
+    {"name": "code/review", "version": "^1.0.0", "scope": "global"},
+    {"name": "docs/write-changelog", "version": "^1.0.0", "scope": "global"}
+  ]
+}

@@ -1,0 +1,43 @@
+scenarios:
+  - name: "clean-pr"
+    description: "Review PR with no issues"
+    setup:
+      pr_number: 123
+      files_changed: ["src/utils.js"]
+      changes: "Added helper function with tests"
+      tests_included: true
+    expected:
+      verdict: "Approve"
+      critical_issues: 0
+      major_issues: 0
+      positive_feedback_present: true
+    
+  - name: "security-issue-pr"
+    description: "PR with security vulnerability"
+    setup:
+      pr_number: 456
+      files_changed: ["src/api/auth.js"]
+      changes: "User input directly in SQL query"
+      tests_included: false
+    expected:
+      verdict: "Request changes"
+      critical_issues: 1
+      issue_type: "SQL Injection"
+      security_severity: "Critical"
+    
+  - name: "missing-tests-pr"
+    description: "PR adding feature without tests"
+    setup:
+      pr_number: 789
+      files_changed: ["src/features/export.js"]
+      changes: "New PDF export feature"
+      tests_included: false
+    expected:
+      verdict: "Request changes"
+      major_issues: 1
+      issue_contains: "missing tests"
+
+quality_thresholds:
+  pass_rate: 0.85
+  avg_execution_time_ms: 12000
+  security_detection_rate: 0.95

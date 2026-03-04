@@ -1,0 +1,33 @@
+{
+"name": "code/refactor",
+"version": "1.0.0",
+"trigger": "/refactor",
+"description": "系统性代码重构，先分析后执行，确保行为不变",
+"tags": ["refactor", "code-quality", "workflow", "clean-code"],
+"type": "atomic",
+"author": "skill-hub",
+"created_at": "2026-03-04",
+"updated_at": "2026-03-04",
+"min_claude_version": "3.0.0",
+"dependencies": [],
+"examples": [
+"/refactor src/auth/login.py",
+"/refactor src/utils/helpers.js --focus naming",
+"/refactor src/models/user.py --technique extract-method"
+],
+"compatibility": {
+"platforms": ["linux", "macos", "windows"],
+"requires_git": false
+  },
+  "risk_level": "medium",
+  "safety_policy": {
+    "require_approval": true,
+    "dangerous_commands": [],
+    "required_verifications": ["tests_exist_or_user_acknowledged", "behavior_unchanged"]
+},
+  "execution_limits": {
+    "max_steps": 40,
+    "max_runtime_ms": 300000,
+    "max_retries": 2
+  }
+}

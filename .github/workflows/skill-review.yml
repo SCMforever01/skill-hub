@@ -1,0 +1,209 @@
+name: Skill Review
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run smoke tests
+        run: npm test
+
+      - name: Validate metadata required fields
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+
+          const root = process.cwd();
+          const skillsDir = path.join(root, 'skills');
+          const required = ['name', 'version', 'trigger', 'description', 'tags', 'type'];
+
+          function walk(dir, fileName, out = []) {
+            const entries = fs.readdirSync(dir, { withFileTypes: true });
+            for (const entry of entries) {
+              const fullPath = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                walk(fullPath, fileName, out);
+              } else if (entry.isFile() && entry.name === fileName) {
+                out.push(fullPath);
+              }
+            }
+            return out;
+          }
+
+          const metadataFiles = walk(skillsDir, 'metadata.json');
+          if (metadataFiles.length === 0) {
+            throw new Error('No metadata.json files found under skills/');
+          }
+
+          const errors = [];
+          for (const filePath of metadataFiles) {
+            let parsed;
+            try {
+              parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+            } catch (error) {
+              errors.push(`${filePath}: invalid JSON (${error.message})`);
+              continue;
+            }
+
+            for (const field of required) {
+              if (!(field in parsed)) {
+                errors.push(`${filePath}: missing required field '${field}'`);
+              }
+            }
+          }
+
+          if (errors.length > 0) {
+            throw new Error(`Metadata validation failed:\n${errors.join('\n')}`);
+          }
+
+          console.log(`Validated ${metadataFiles.length} metadata.json files.`);
+          NODE
+
+      - name: Validate skill.md frontmatter
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+
+          const root = process.cwd();
+          const skillsDir = path.join(root, 'skills');
+
+          function walk(dir, fileName, out = []) {
+            const entries = fs.readdirSync(dir, { withFileTypes: true });
+            for (const entry of entries) {
+              const fullPath = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                walk(fullPath, fileName, out);
+              } else if (entry.isFile() && entry.name === fileName) {
+                out.push(fullPath);
+              }
+            }
+            return out;
+          }
+
+          const skillFiles = walk(skillsDir, 'skill.md');
+          if (skillFiles.length === 0) {
+            throw new Error('No skill.md files found under skills/');
+          }
+
+          const missingFrontmatter = skillFiles.filter(filePath => {
+            const content = fs.readFileSync(filePath, 'utf8');
+            return !content.startsWith('---');
+          });
+
+          if (missingFrontmatter.length > 0) {
+            throw new Error(`Missing frontmatter in:\n${missingFrontmatter.join('\n')}`);
+          }
+
+          console.log(`Validated frontmatter in ${skillFiles.length} skill.md files.`);
+          NODE
+
+      - name: Scan for dangerous commands
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+
+          const root = process.cwd();
+          const skillsDir = path.join(root, 'skills');
+          const patterns = [
+            { name: 'rm -rf', regex: /rm\s+-rf\b/i },
+            { name: 'curl|sh', regex: /curl[^\n|]*\|\s*sh\b/i },
+            { name: 'eval', regex: /\beval\b/i }
+          ];
+
+          function walk(dir, fileName, out = []) {
+            const entries = fs.readdirSync(dir, { withFileTypes: true });
+            for (const entry of entries) {
+              const fullPath = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                walk(fullPath, fileName, out);
+              } else if (entry.isFile() && entry.name === fileName) {
+                out.push(fullPath);
+              }
+            }
+            return out;
+          }
+
+          const skillFiles = walk(skillsDir, 'skill.md');
+          const findings = [];
+
+          for (const filePath of skillFiles) {
+            const content = fs.readFileSync(filePath, 'utf8');
+            for (const pattern of patterns) {
+              if (pattern.regex.test(content)) {
+                findings.push(`${filePath}: matched '${pattern.name}'`);
+              }
+            }
+          }
+
+          if (findings.length > 0) {
+            throw new Error(`Dangerous command patterns detected:\n${findings.join('\n')}`);
+          }
+
+          console.log(`Scanned ${skillFiles.length} skill.md files for dangerous commands.`);
+          NODE
+
+      - name: Check trigger uniqueness
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+
+          const root = process.cwd();
+          const skillsDir = path.join(root, 'skills');
+
+          function walk(dir, fileName, out = []) {
+            const entries = fs.readdirSync(dir, { withFileTypes: true });
+            for (const entry of entries) {
+              const fullPath = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                walk(fullPath, fileName, out);
+              } else if (entry.isFile() && entry.name === fileName) {
+                out.push(fullPath);
+              }
+            }
+            return out;
+          }
+
+          const metadataFiles = walk(skillsDir, 'metadata.json');
+          const triggerMap = new Map();
+
+          for (const filePath of metadataFiles) {
+            const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+            const trigger = parsed.trigger;
+            if (!triggerMap.has(trigger)) {
+              triggerMap.set(trigger, []);
+            }
+            triggerMap.get(trigger).push(filePath);
+          }
+
+          const duplicates = [];
+          for (const [trigger, files] of triggerMap.entries()) {
+            if (files.length > 1) {
+              duplicates.push(`trigger '${trigger}' used by:\n${files.join('\n')}`);
+            }
+          }
+
+          if (duplicates.length > 0) {
+            throw new Error(`Duplicate triggers found:\n${duplicates.join('\n')}`);
+          }
+
+          console.log(`Validated trigger uniqueness across ${metadataFiles.length} skills.`);
+          NODE
